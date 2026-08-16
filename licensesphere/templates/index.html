@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LicenseSphere — Software Asset Management</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- Sidebar Navigation -->
+  <aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-header">
+      <div class="brand-logo">LS</div>
+      <div class="brand-title">
+        LicenseSphere
+        <span class="brand-badge">ENT</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Platform</div>
+      
+      <div class="nav-item active" onclick="switchView('dashboard')">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8v-10h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('software')">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Software Assets</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('licenses')">
+        <svg viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+        <span>License Keys</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('employees')">
+        <svg viewBox="0 0 24 24"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <span>Employees</span>
+      </div>
+
+      <div class="nav-section-label">Governance & Governance</div>
+
+      <div class="nav-item" onclick="switchView('contracts')">
+        <svg viewBox="0 0 24 24"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>Contracts</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('renewals')">
+        <svg viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>Renewals Queue</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('optimization')">
+        <svg viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span>Cost Optimization</span>
+      </div>
+
+      <div class="nav-item" onclick="switchView('audit')">
+        <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Audit Logs</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">SJ</div>
+      <div class="user-info">
+        <div class="user-name">Sarah Jenkins</div>
+        <div class="user-role">IT Asset Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Application Body -->
+  <main class="app-main">
+    
+    <!-- Top Header Toolbar -->
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="currentViewTitle">Dashboard Overview</h1>
+        <div class="global-search">
+          <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="globalSearchInput" placeholder="Search software, contracts, license keys..." oninput="handleGlobalSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Refresh Data" onclick="refreshCurrentView()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+
+        <button class="btn btn-primary" onclick="openAddSoftwareModal()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14m-7-7h14"/></svg>
+          <span>Add Software</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Content Container -->
+    <div class="content-body">
+      
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view-section active-view">
+        <!-- KPI Cards Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Total Annual Spend</span>
+              <div class="kpi-icon">💰</div>
+            </div>
+            <div class="kpi-value" id="kpi-spend">$0</div>
+            <div class="kpi-subtext">
+              <span class="trend-badge trend-up">↑ 4.2%</span> vs last quarter
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">License Utilization</span>
+              <div class="kpi-icon">📊</div>
+            </div>
+            <div class="kpi-value" id="kpi-utilization">0%</div>
+            <div class="kpi-subtext" id="kpi-seats-meta">0 / 0 active seats</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Identified Savings</span>
+              <div class="kpi-icon">⚡</div>
+            </div>
+            <div class="kpi-value" id="kpi-savings" style="color: #047857;">$0</div>
+            <div class="kpi-subtext">
+              <span class="trend-badge trend-up">6 Actions</span> available
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-header">
+              <span class="kpi-title">Upcoming Renewals</span>
+              <div class="kpi-icon">📅</div>
+            </div>
+            <div class="kpi-value" id="kpi-renewals">0</div>
+            <div class="kpi-subtext">Next 90 Days queue</div>
+          </div>
+        </div>
+
+        <!-- Dashboard Charts & Utilization Row -->
+        <div class="dashboard-grid-main">
+          <!-- Spend Trend SVG Area Chart -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Software Spend Trend & Forecast</div>
+                <div class="panel-subtitle">Monthly actual spend vs projected optimized trajectory</div>
+              </div>
+              <span class="badge badge-active"><span class="badge-dot"></span> Live Data</span>
+            </div>
+            <div class="panel-body">
+              <div class="chart-container" id="spendChartContainer">
+                <!-- SVG Chart Rendered dynamically via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- License Utilization breakdown -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Utilization by Category</div>
+                <div class="panel-subtitle">Active vs assigned seat density</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="utilization-list" id="categoryUtilList">
+                <!-- Dynamic progress bars -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Secondary Row -->
+        <div class="dashboard-grid-secondary">
+          <!-- Top Software Assets Table -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Top Software Expenses</div>
+              <button class="btn btn-secondary btn-sm" onclick="switchView('software')">View All</button>
+            </div>
+            <div class="table-responsive">
+              <table class="enterprise-table">
+                <thead>
+                  <tr>
+                    <th>Software Asset</th>
+                    <th>Annual Spend</th>
+                    <th>Utilization</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="topSoftwareTableBody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Quick Optimization Savings -->
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Cost Reduction Opportunities</div>
+              <button class="btn btn-secondary btn-sm" onclick="switchView('optimization')">Review All</button>
+            </div>
+            <div class="panel-body" id="quickSavingsList">
+              <!-- Dynamic optimization cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Activity Stream -->
+        <div class="dashboard-grid-full">
+          <div class="card-panel">
+            <div class="panel-header">
+              <div class="panel-title">Recent System & Audit Trail</div>
+              <button class="btn btn-secondary btn-sm" onclick="switchView('audit')">Full Audit Log</button>
+            </div>
+            <div class="panel-body">
+              <div class="activity-feed" id="dashboardActivityFeed">
+                <!-- Activity list -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SOFTWARE ASSETS VIEW -->
+      <section id="view-software" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>Software Asset Catalog</h2>
+            <p>Manage enterprise application stack, seat tiers, and cost metrics</p>
+          </div>
+          <div class="filter-toolbar">
+            <div class="search-input-group">
+              <svg viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2"/></svg>
+              <input type="text" id="softwareSearch" placeholder="Filter software..." oninput="filterSoftwareTable()">
+            </div>
+            <select class="select-filter" id="softwareCategoryFilter" onchange="filterSoftwareTable()">
+              <option value="">All Categories</option>
+              <option value="CRM & Sales">CRM & Sales</option>
+              <option value="Developer Tools">Developer Tools</option>
+              <option value="Design & Media">Design & Media</option>
+              <option value="Collaboration">Collaboration</option>
+              <option value="Infrastructure & Monitoring">Infrastructure & Monitoring</option>
+              <option value="Project Management">Project Management</option>
+            </select>
+            <button class="btn btn-primary" onclick="openAddSoftwareModal()">+ New Asset</button>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="table-responsive">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Application</th>
+                  <th>Category</th>
+                  <th>Tier / Plan</th>
+                  <th>Seats (Active / Total)</th>
+                  <th>Cost / Seat</th>
+                  <th>Annual Spend</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="softwareFullTableBody">
+                <!-- Dynamic software items -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. LICENSES VIEW -->
+      <section id="view-licenses" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>License Key & Seat Allocations</h2>
+            <p>Track license key pools, assigned staff, and key expirations</p>
+          </div>
+          <div class="filter-toolbar">
+            <select class="select-filter" id="licenseStatusFilter" onchange="filterLicensesTable()">
+              <option value="">All Statuses</option>
+              <option value="Assigned">Assigned</option>
+              <option value="Unassigned">Unassigned</option>
+            </select>
+            <button class="btn btn-primary" onclick="openAssignLicenseModal()">Assign License</button>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="table-responsive">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Software</th>
+                  <th>License Key</th>
+                  <th>Type</th>
+                  <th>Assigned User</th>
+                  <th>Department</th>
+                  <th>Expiration</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="licensesTableBody">
+                <!-- Dynamic license rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. EMPLOYEES VIEW -->
+      <section id="view-employees" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>Employee Directory & Software Seats</h2>
+            <p>View employee software seat allocations and per-user monthly SaaS cost</p>
+          </div>
+          <div class="filter-toolbar">
+            <button class="btn btn-primary" onclick="openAddEmployeeModal()">+ Add Employee</button>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="table-responsive">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Assigned Seats</th>
+                  <th>Status</th>
+                  <th>Joined Date</th>
+                </tr>
+              </thead>
+              <tbody id="employeesTableBody">
+                <!-- Dynamic employee rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONTRACTS VIEW -->
+      <section id="view-contracts" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>Vendor Contracts & Terms</h2>
+            <p>Master agreements, commitment dates, and auto-renewal policies</p>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="table-responsive">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Contract #</th>
+                  <th>Software / Vendor</th>
+                  <th>Term Dates</th>
+                  <th>Annual Value</th>
+                  <th>Payment Terms</th>
+                  <th>Auto Renew</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="contractsTableBody">
+                <!-- Dynamic contract rows -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. RENEWALS VIEW -->
+      <section id="view-renewals" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>Upcoming Contract Renewals</h2>
+            <p>30/60/90-day renewal decision queue and risk evaluations</p>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="panel-body" id="renewalsList">
+            <!-- Dynamic renewal list -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. OPTIMIZATION VIEW -->
+      <section id="view-optimization" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>Cost Optimization Engine</h2>
+            <p>Automated savings recommendations for unused seats, duplicates, and tier right-sizing</p>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="panel-body" id="optimizationList">
+            <!-- Dynamic optimizations -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. AUDIT LOGS VIEW -->
+      <section id="view-audit" class="view-section">
+        <div class="page-header-toolbar">
+          <div class="page-header-info">
+            <h2>System Audit & Activity Logs</h2>
+            <p>Immutable history of license actions, seat reclaims, and policy edits</p>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <div class="table-responsive">
+            <table class="enterprise-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Actor</th>
+                  <th>Target Asset</th>
+                  <th>Details</th>
+                  <th>IP Address</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogsTableBody">
+                <!-- Dynamic audit logs -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ================= MODALS ================= -->
+
+<!-- Add / Edit Software Modal -->
+<div class="modal-overlay" id="softwareModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title" id="softwareModalTitle">Add New Software Asset</div>
+      <button class="modal-close" onclick="closeModal('softwareModal')">✕</button>
+    </div>
+    <form id="softwareForm" onsubmit="saveSoftware(event)">
+      <input type="hidden" id="swModalId">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Software Name</label>
+          <input type="text" class="form-control" id="swModalName" placeholder="e.g. Figma Enterprise" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vendor</label>
+            <input type="text" class="form-control" id="swModalVendor" placeholder="e.g. Figma Inc." required>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select class="form-control" id="swModalCategory">
+              <option value="CRM & Sales">CRM & Sales</option>
+              <option value="Developer Tools">Developer Tools</option>
+              <option value="Design & Media">Design & Media</option>
+              <option value="Collaboration">Collaboration</option>
+              <option value="Infrastructure & Monitoring">Infrastructure & Monitoring</option>
+              <option value="Project Management">Project Management</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Plan Tier</label>
+            <input type="text" class="form-control" id="swModalTier" placeholder="e.g. Enterprise Grid" required>
+          </div>
+          <div class="form-group">
+            <label>Billing Cycle</label>
+            <select class="form-control" id="swModalBilling">
+              <option value="Annual">Annual</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Total Seats</label>
+            <input type="number" class="form-control" id="swModalSeats" min="1" value="50" required>
+          </div>
+          <div class="form-group">
+            <label>Cost / Seat ($)</label>
+            <input type="number" step="0.01" class="form-control" id="swModalCost" min="0" value="25.00" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Owner Email</label>
+          <input type="email" class="form-control" id="swModalOwner" value="it-admin@acmecorp.com" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('softwareModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Asset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Assign / Reclaim License Modal -->
+<div class="modal-overlay" id="assignLicenseModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title">Assign License Seat</div>
+      <button class="modal-close" onclick="closeModal('assignLicenseModal')">✕</button>
+    </div>
+    <form id="assignLicenseForm" onsubmit="submitAssignLicense(event)">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Select Unassigned License</label>
+          <select class="form-control" id="assignModalLicenseSelect" required>
+            <!-- Dynamic unassigned license options -->
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Employee Email</label>
+          <input type="email" class="form-control" id="assignModalEmail" placeholder="employee@acmecorp.com" required>
+        </div>
+
+        <div class="form-group">
+          <label>Department</label>
+          <select class="form-control" id="assignModalDept">
+            <option value="Engineering">Engineering</option>
+            <option value="Design">Design</option>
+            <option value="Product">Product</option>
+            <option value="Sales">Sales</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Finance">Finance</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('assignLicenseModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Assign Seat</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal-overlay" id="employeeModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title">Add New Employee Profile</div>
+      <button class="modal-close" onclick="closeModal('employeeModal')">✕</button>
+    </div>
+    <form id="employeeForm" onsubmit="saveEmployee(event)">
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" id="empModalName" placeholder="e.g. Jordan Vance" required>
+        </div>
+
+        <div class="form-group">
+          <label>Corporate Email</label>
+          <input type="email" class="form-control" id="empModalEmail" placeholder="jordan.v@acmecorp.com" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department</label>
+            <select class="form-control" id="empModalDept">
+              <option value="Engineering">Engineering</option>
+              <option value="Design">Design</option>
+              <option value="Product">Product</option>
+              <option value="Sales">Sales</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Legal & Compliance">Legal & Compliance</option>
+              <option value="Finance">Finance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <input type="text" class="form-control" id="empModalRole" placeholder="e.g. Senior Architect" required>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('employeeModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Renewal Action Modal -->
+<div class="modal-overlay" id="renewalModal">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title">Review Contract Renewal</div>
+      <button class="modal-close" onclick="closeModal('renewalModal')">✕</button>
+    </div>
+    <form id="renewalForm" onsubmit="submitRenewalAction(event)">
+      <input type="hidden" id="renModalId">
+      <div class="modal-body">
+        <h4 id="renModalTitle" style="margin-bottom: 8px; font-weight:700;">Software Renewal</h4>
+        <p id="renModalRecommendation" class="opt-desc" style="margin-bottom: 16px;"></p>
+
+        <div class="form-group">
+          <label>Decision Status</label>
+          <select class="form-control" id="renModalStatus">
+            <option value="Approved">Approve Renewal</option>
+            <option value="Renegotiated">Negotiate Terms</option>
+            <option value="Cancelled">Cancel Subscription</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Decision Notes</label>
+          <textarea class="form-control" id="renModalNotes" rows="3" placeholder="Enter justification or seat adjustments..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('renewalModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Decision</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ================= VANILLA JAVASCRIPT APP ENGINE ================= -->
+<script>
+// State Management
+let currentView = 'dashboard';
+let cache = {
+  dashboard: null,
+  software: [],
+  licenses: [],
+  employees: [],
+  contracts: [],
+  renewals: [],
+  optimizations: [],
+  auditLogs: []
+};
+
+// Global Initialization
+document.addEventListener('DOMContentLoaded', () => {
+  switchView('dashboard');
+});
+
+// View Navigation Router
+function switchView(viewName) {
+  currentView = viewName;
+
+  // Update Nav Active State
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.remove('active');
+  });
+  const navTarget = document.querySelector(`.nav-item[onclick*="${viewName}"]`);
+  if (navTarget) navTarget.classList.add('active');
+
+  // Update Sections
+  document.querySelectorAll('.view-section').forEach(sec => {
+    sec.classList.remove('active-view');
+  });
+  const viewSec = document.getElementById(`view-${viewName}`);
+  if (viewSec) viewSec.classList.add('active-view');
+
+  // Header Title Update
+  const titleMap = {
+    'dashboard': 'Dashboard Overview',
+    'software': 'Software Asset Catalog',
+    'licenses': 'License Key Pools',
+    'employees': 'Employee Directory',
+    'contracts': 'Vendor Contracts',
+    'renewals': 'Upcoming Renewals Queue',
+    'optimization': 'Cost Optimization Engine',
+    'audit': 'Audit & Governance Logs'
+  };
+  document.getElementById('currentViewTitle').innerText = titleMap[viewName] || 'LicenseSphere';
+
+  // Load View Data
+  loadViewData(viewName);
+}
+
+function refreshCurrentView() {
+  loadViewData(currentView);
+  showToast(`Refreshed ${currentView} data`);
+}
+
+// Data Fetching Router
+function loadViewData(viewName) {
+  if (viewName === 'dashboard') fetchDashboardData();
+  else if (viewName === 'software') fetchSoftwareData();
+  else if (viewName === 'licenses') fetchLicensesData();
+  else if (viewName === 'employees') fetchEmployeesData();
+  else if (viewName === 'contracts') fetchContractsData();
+  else if (viewName === 'renewals') fetchRenewalsData();
+  else if (viewName === 'optimization') fetchOptimizationsData();
+  else if (viewName === 'audit') fetchAuditLogsData();
+}
+
+// 1. DASHBOARD CONTROLLER
+async function fetchDashboardData() {
+  try {
+    const res = await fetch('/api/dashboard');
+    const data = await res.json();
+    cache.dashboard = data;
+
+    // Render Metrics
+    document.getElementById('kpi-spend').innerText = formatCurrency(data.metrics.total_annual_spend);
+    document.getElementById('kpi-utilization').innerText = `${data.metrics.utilization_rate}%`;
+    document.getElementById('kpi-seats-meta').innerText = `${data.metrics.active_seats.toLocaleString()} / ${data.metrics.total_seats.toLocaleString()} active seats`;
+    document.getElementById('kpi-savings').innerText = formatCurrency(data.metrics.potential_savings);
+    document.getElementById('kpi-renewals').innerText = data.metrics.upcoming_renewals_count;
+
+    // Render SVG Spend Chart
+    renderSpendChart(data.monthly_spend_chart);
+
+    // Render Category Utilization Bars
+    const utilContainer = document.getElementById('categoryUtilList');
+    utilContainer.innerHTML = data.category_utilization.map((cat, idx) => {
+      const pct = cat.total > 0 ? Math.round((cat.active / cat.total) * 100) : 0;
+      const colors = ['bg-indigo', 'bg-emerald', 'bg-amber', 'bg-rose'];
+      const barColor = colors[idx % colors.length];
+      return `
+        <div class="utilization-item">
+          <div class="util-meta">
+            <span class="util-name">${cat.category}</span>
+            <span class="util-stats">${cat.active} / ${cat.total} seats (${pct}%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill ${barColor}" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Render Top Software Table
+    const topBody = document.getElementById('topSoftwareTableBody');
+    topBody.innerHTML = data.top_software.map(sw => {
+      const utilPct = Math.round((sw.active_seats / sw.total_seats) * 100);
+      return `
+        <tr>
+          <td>
+            <div class="asset-cell">
+              <div class="asset-icon-box">${sw.name.slice(0, 2).toUpperCase()}</div>
+              <div class="asset-info">
+                <div class="asset-title">${sw.name}</div>
+                <div class="asset-vendor">${sw.vendor}</div>
+              </div>
+            </div>
+          </td>
+          <td><strong>${formatCurrency(sw.annual_spend)}</strong></td>
+          <td>
+            <div style="font-size: 12px; font-weight:600; margin-bottom: 2px;">${utilPct}% (${sw.active_seats}/${sw.total_seats})</div>
+            <div class="progress-track" style="height:5px;"><div class="progress-fill bg-indigo" style="width: ${utilPct}%"></div></div>
+          </td>
+          <td><span class="badge ${sw.status === 'Active' ? 'badge-active' : 'badge-warning'}"><span class="badge-dot"></span>${sw.status}</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    // Quick Savings
+    const savingsContainer = document.getElementById('quickSavingsList');
+    savingsContainer.innerHTML = data.quick_savings.map(opt => `
+      <div class="opt-item-card">
+        <div class="opt-header">
+          <span class="opt-title">${opt.title}</span>
+          <span class="savings-tag">+${formatCurrency(opt.potential_savings)}/yr</span>
+        </div>
+        <div class="opt-desc">${opt.description}</div>
+      </div>
+    `).join('');
+
+    // Activity Feed
+    const feedContainer = document.getElementById('dashboardActivityFeed');
+    feedContainer.innerHTML = data.recent_activity.map(act => `
+      <div class="activity-item">
+        <div class="activity-icon">⚡</div>
+        <div class="activity-content">
+          <div><span class="activity-actor">${act.actor}</span> <span class="activity-text">${act.details}</span></div>
+          <div class="activity-time">${act.timestamp} • IP ${act.ip_address}</div>
+        </div>
+      </div>
+    `).join('');
+
+  } catch (err) {
+    console.error('Error fetching dashboard:', err);
+  }
+}
+
+// Custom SVG Chart Renderer
+function renderSpendChart(dataPoints) {
+  const container = document.getElementById('spendChartContainer');
+  const width = container.clientWidth || 600;
+  const height = 220;
+  const padding = 35;
+
+  const validSpends = dataPoints.filter(d => d.spend !== null).map(d => d.spend);
+  const maxVal = Math.max(...dataPoints.map(d => d.projected), ...validSpends) * 1.15;
+  const minVal = 0;
+
+  const getX = (idx) => padding + (idx / (dataPoints.length - 1)) * (width - padding * 2);
+  const getY = (val) => height - padding - ((val - minVal) / (maxVal - minVal)) * (height - padding * 2);
+
+  // Generate Actual Spend SVG Path
+  let areaD = `M ${getX(0)} ${height - padding}`;
+  let lineD = '';
+  dataPoints.forEach((pt, idx) => {
+    if (pt.spend !== null) {
+      const x = getX(idx);
+      const y = getY(pt.spend);
+      if (idx === 0) {
+        areaD += ` L ${x} ${y}`;
+        lineD += `M ${x} ${y}`;
+      } else {
+        areaD += ` L ${x} ${y}`;
+        lineD += ` L ${x} ${y}`;
+      }
+    }
+  });
+
+  const lastActualIndex = dataPoints.findIndex(d => d.spend === null) - 1;
+  const lastX = getX(lastActualIndex >= 0 ? lastActualIndex : dataPoints.length - 1);
+  areaD += ` L ${lastX} ${height - padding} Z`;
+
+  // Generate Projected Line Path
+  let projLineD = '';
+  dataPoints.forEach((pt, idx) => {
+    const x = getX(idx);
+    const y = getY(pt.projected);
+    projLineD += (idx === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+  });
+
+  let svg = `
+    <svg class="svg-chart" viewBox="0 0 ${width} ${height}">
+      <defs>
+        <linearGradient id="spendGradient" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Grid lines -->
+      <line x1="${padding}" y1="${getY(maxVal * 0.75)}" x2="${width - padding}" y2="${getY(maxVal * 0.75)}" class="chart-axis-line" />
+      <line x1="${padding}" y1="${getY(maxVal * 0.5)}" x2="${width - padding}" y2="${getY(maxVal * 0.5)}" class="chart-axis-line" />
+      <line x1="${padding}" y1="${getY(maxVal * 0.25)}" x2="${width - padding}" y2="${getY(maxVal * 0.25)}" class="chart-axis-line" />
+
+      <!-- Area fill -->
+      <path d="${areaD}" class="chart-area-path" />
+
+      <!-- Projected Line -->
+      <path d="${projLineD}" class="chart-projected-line" />
+
+      <!-- Actual Spend Line -->
+      <path d="${lineD}" class="chart-line-path" />
+
+      <!-- Data Dots & X Labels -->
+      ${dataPoints.map((pt, idx) => {
+        const x = getX(idx);
+        const y = pt.spend !== null ? getY(pt.spend) : getY(pt.projected);
+        return `
+          <text x="${x}" y="${height - 10}" text-anchor="middle" font-size="11" fill="#94a3b8">${pt.month}</text>
+          ${pt.spend !== null ? `<circle cx="${x}" cy="${y}" class="chart-dot"><title>${pt.month}: ${formatCurrency(pt.spend)}</title></circle>` : `<circle cx="${x}" cy="${y}" r="3" fill="#a5b4fc"><title>${pt.month} (Proj): ${formatCurrency(pt.projected)}</title></circle>`}
+        `;
+      }).join('')}
+    </svg>
+  `;
+
+  container.innerHTML = svg;
+}
+
+// 2. SOFTWARE ASSETS CONTROLLER
+async function fetchSoftwareData() {
+  const res = await fetch('/api/software');
+  const data = await res.json();
+  cache.software = data;
+  renderSoftwareTable(data);
+}
+
+function renderSoftwareTable(items) {
+  const tbody = document.getElementById('softwareFullTableBody');
+  tbody.innerHTML = items.map(sw => `
+    <tr>
+      <td>
+        <div class="asset-cell">
+          <div class="asset-icon-box">${sw.name.slice(0,2).toUpperCase()}</div>
+          <div class="asset-info">
+            <div class="asset-title">${sw.name}</div>
+            <div class="asset-vendor">${sw.vendor}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-neutral">${sw.category}</span></td>
+      <td>${sw.tier}</td>
+      <td><strong>${sw.active_seats}</strong> / ${sw.total_seats}</td>
+      <td>${formatCurrency(sw.cost_per_seat)}/${sw.billing_cycle === 'Monthly' ? 'mo' : 'yr'}</td>
+      <td><strong>${formatCurrency(sw.annual_spend)}</strong></td>
+      <td><span style="font-size:12px; color:var(--text-secondary);">${sw.owner_email}</span></td>
+      <td><span class="badge ${sw.status === 'Active' ? 'badge-active' : 'badge-warning'}"><span class="badge-dot"></span>${sw.status}</span></td>
+      <td>
+        <button class="btn btn-secondary btn-sm" onclick="editSoftware(${sw.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSoftware(${sw.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterSoftwareTable() {
+  const q = document.getElementById('softwareSearch').value.toLowerCase();
+  const cat = document.getElementById('softwareCategoryFilter').value;
+  const filtered = cache.software.filter(sw => {
+    const matchQ = sw.name.toLowerCase().includes(q) || sw.vendor.toLowerCase().includes(q);
+    const matchCat = !cat || sw.category === cat;
+    return matchQ && matchCat;
+  });
+  renderSoftwareTable(filtered);
+}
+
+// 3. LICENSES CONTROLLER
+async function fetchLicensesData() {
+  const res = await fetch('/api/licenses');
+  const data = await res.json();
+  cache.licenses = data;
+  renderLicensesTable(data);
+}
+
+function renderLicensesTable(items) {
+  const tbody = document.getElementById('licensesTableBody');
+  tbody.innerHTML = items.map(lic => `
+    <tr>
+      <td><strong>${lic.software_name}</strong></td>
+      <td><code style="background:var(--bg-muted); padding:3px 6px; border-radius:4px; font-family:monospace;">${lic.license_key}</code></td>
+      <td>${lic.license_type}</td>
+      <td>${lic.assigned_to_email || '<span style="color:var(--text-muted);">Unassigned</span>'}</td>
+      <td>${lic.department}</td>
+      <td>${lic.expiry_date}</td>
+      <td><span class="badge ${lic.status === 'Assigned' ? 'badge-active' : 'badge-neutral'}">${lic.status}</span></td>
+      <td>
+        ${lic.status === 'Assigned' ? `<button class="btn btn-danger btn-sm" onclick="reclaimLicenseSeat(${lic.id}, ${lic.software_id}, '${lic.assigned_to_email}')">Reclaim</button>` : `<button class="btn btn-primary btn-sm" onclick="openAssignLicenseModal(${lic.id})">Assign</button>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterLicensesTable() {
+  const status = document.getElementById('licenseStatusFilter').value;
+  const filtered = cache.licenses.filter(l => !status || l.status === status);
+  renderLicensesTable(filtered);
+}
+
+// 4. EMPLOYEES CONTROLLER
+async function fetchEmployeesData() {
+  const res = await fetch('/api/employees');
+  const data = await res.json();
+  cache.employees = data;
+  const tbody = document.getElementById('employeesTableBody');
+  tbody.innerHTML = data.map(emp => `
+    <tr>
+      <td>
+        <div style="font-weight:600;">${emp.name}</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">${emp.email}</div>
+      </td>
+      <td><span class="badge badge-neutral">${emp.department}</span></td>
+      <td>${emp.role}</td>
+      <td><strong>${emp.assigned_licenses_count} seats</strong></td>
+      <td><span class="badge badge-active"><span class="badge-dot"></span>${emp.status}</span></td>
+      <td>${emp.joined_date}</td>
+    </tr>
+  `).join('');
+}
+
+// 5. CONTRACTS CONTROLLER
+async function fetchContractsData() {
+  const res = await fetch('/api/contracts');
+  const data = await res.json();
+  cache.contracts = data;
+  const tbody = document.getElementById('contractsTableBody');
+  tbody.innerHTML = data.map(ctr => `
+    <tr>
+      <td><code style="font-weight:600;">${ctr.contract_number}</code></td>
+      <td>
+        <div style="font-weight:600;">${ctr.software_name}</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">${ctr.vendor}</div>
+      </td>
+      <td>${ctr.start_date} → ${ctr.end_date}</td>
+      <td><strong>${formatCurrency(ctr.annual_value)}</strong></td>
+      <td>${ctr.payment_terms}</td>
+      <td><span class="badge ${ctr.auto_renew ? 'badge-active' : 'badge-warning'}">${ctr.auto_renew ? 'Auto-Renew ON' : 'Manual Review'}</span></td>
+      <td><span class="badge badge-active">${ctr.status}</span></td>
+    </tr>
+  `).join('');
+}
+
+// 6. RENEWALS CONTROLLER
+async function fetchRenewalsData() {
+  const res = await fetch('/api/renewals');
+  const data = await res.json();
+  cache.renewals = data;
+  const container = document.getElementById('renewalsList');
+  container.innerHTML = data.map(ren => `
+    <div class="renewal-card-item">
+      <div class="renewal-info">
+        <h4>${ren.software_name} (${ren.vendor})</h4>
+        <p>Renewal Due: <strong>${ren.renewal_date}</strong> (${ren.days_left} days remaining) • ${ren.seats} Seats Commitment</p>
+        <p style="margin-top:4px; color:var(--text-secondary);">${ren.recommendation}</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div style="text-align:right;">
+          <div style="font-size:16px; font-weight:700;">${formatCurrency(ren.amount)}</div>
+          <span class="badge ${ren.risk_level === 'High Risk' ? 'badge-danger' : 'badge-warning'}">${ren.risk_level}</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openRenewalReviewModal(${ren.id})">Review Renewal</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// 7. OPTIMIZATION CONTROLLER
+async function fetchOptimizationsData() {
+  const res = await fetch('/api/optimizations');
+  const data = await res.json();
+  cache.optimizations = data;
+  const container = document.getElementById('optimizationList');
+  container.innerHTML = data.map(opt => `
+    <div class="opt-item-card">
+      <div class="opt-header">
+        <div>
+          <span class="opt-title">${opt.title}</span>
+          <span class="badge badge-neutral" style="margin-left:8px;">${opt.type}</span>
+        </div>
+        <span class="savings-tag">Save ${formatCurrency(opt.potential_savings)}/yr</span>
+      </div>
+      <div class="opt-desc">${opt.description}</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:6px;">
+        <span class="badge ${opt.status === 'Open' ? 'badge-warning' : 'badge-active'}">${opt.status}</span>
+        ${opt.status === 'Open' ? `<button class="btn btn-primary btn-sm" onclick="executeOptimization(${opt.id})">Execute Action</button>` : `<span style="font-size:12px; color:var(--text-muted);">${opt.action_taken}</span>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+// 8. AUDIT LOGS CONTROLLER
+async function fetchAuditLogsData() {
+  const res = await fetch('/api/audit-logs');
+  const data = await res.json();
+  cache.auditLogs = data;
+  const tbody = document.getElementById('auditLogsTableBody');
+  tbody.innerHTML = data.map(log => `
+    <tr>
+      <td style="font-size:12px; color:var(--text-muted);">${log.timestamp}</td>
+      <td><span class="badge badge-neutral">${log.action}</span></td>
+      <td><strong>${log.actor}</strong></td>
+      <td>${log.target}</td>
+      <td>${log.details}</td>
+      <td><code style="font-size:11px;">${log.ip_address}</code></td>
+    </tr>
+  `).join('');
+}
+
+// Global Search Filtering Handler
+function handleGlobalSearch(query) {
+  if (!query) return;
+  if (currentView === 'software') {
+    document.getElementById('softwareSearch').value = query;
+    filterSoftwareTable();
+  }
+}
+
+// Modal Handlers & Forms
+function openModal(modalId) {
+  document.getElementById(modalId).classList.add('open');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('open');
+}
+
+// Software Modal Handlers
+function openAddSoftwareModal() {
+  document.getElementById('swModalId').value = '';
+  document.getElementById('softwareModalTitle').innerText = 'Add New Software Asset';
+  document.getElementById('softwareForm').reset();
+  openModal('softwareModal');
+}
+
+function editSoftware(swId) {
+  const item = cache.software.find(s => s.id === swId);
+  if (!item) return;
+  document.getElementById('swModalId').value = item.id;
+  document.getElementById('softwareModalTitle').innerText = `Edit ${item.name}`;
+  document.getElementById('swModalName').value = item.name;
+  document.getElementById('swModalVendor').value = item.vendor;
+  document.getElementById('swModalCategory').value = item.category;
+  document.getElementById('swModalTier').value = item.tier;
+  document.getElementById('swModalBilling').value = item.billing_cycle;
+  document.getElementById('swModalSeats').value = item.total_seats;
+  document.getElementById('swModalCost').value = item.cost_per_seat;
+  document.getElementById('swModalOwner').value = item.owner_email;
+  openModal('softwareModal');
+}
+
+async function saveSoftware(e) {
+  e.preventDefault();
+  const id = document.getElementById('swModalId').value;
+  const payload = {
+    name: document.getElementById('swModalName').value,
+    vendor: document.getElementById('swModalVendor').value,
+    category: document.getElementById('swModalCategory').value,
+    tier: document.getElementById('swModalTier').value,
+    billing_cycle: document.getElementById('swModalBilling').value,
+    total_seats: document.getElementById('swModalSeats').value,
+    active_seats: 0,
+    cost_per_seat: document.getElementById('swModalCost').value,
+    status: 'Active',
+    owner_email: document.getElementById('swModalOwner').value
+  };
+
+  const url = id ? `/api/software/${id}` : '/api/software';
+  const method = id ? 'PUT' : 'POST';
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    closeModal('softwareModal');
+    showToast(id ? 'Software asset updated successfully' : 'Software asset created successfully');
+    fetchSoftwareData();
+  }
+}
+
+async function deleteSoftware(swId) {
+  if (!confirm('Are you sure you want to delete this software asset?')) return;
+  const res = await fetch(`/api/software/${swId}`, { method: 'DELETE' });
+  if (res.ok) {
+    showToast('Software asset deleted');
+    fetchSoftwareData();
+  }
+}
+
+// Assign License Modal Handlers
+function openAssignLicenseModal(selectedLicId = null) {
+  const unassigned = cache.licenses.filter(l => l.status === 'Unassigned');
+  const select = document.getElementById('assignModalLicenseSelect');
+  if (unassigned.length === 0) {
+    alert('No unassigned license seats available');
+    return;
+  }
+  select.innerHTML = unassigned.map(l => `<option value="${l.id}" data-sw="${l.software_id}">${l.software_name} — Key ${l.license_key}</option>`).join('');
+  if (selectedLicId) select.value = selectedLicId;
+  openModal('assignLicenseModal');
+}
+
+async function submitAssignLicense(e) {
+  e.preventDefault();
+  const select = document.getElementById('assignModalLicenseSelect');
+  const licId = select.value;
+  const swId = select.options[select.selectedIndex].getAttribute('data-sw');
+  const email = document.getElementById('assignModalEmail').value;
+  const dept = document.getElementById('assignModalDept').value;
+
+  const res = await fetch('/api/licenses', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'assign', license_id: licId, software_id: swId, assigned_to_email: email, department: dept })
+  });
+  if (res.ok) {
+    closeModal('assignLicenseModal');
+    showToast(`License assigned to ${email}`);
+    fetchLicensesData();
+  }
+}
+
+async function reclaimLicenseSeat(licId, swId, email) {
+  if (!confirm(`Reclaim license seat from ${email}?`)) return;
+  const res = await fetch('/api/licenses', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'reclaim', license_id: licId, software_id: swId, assigned_to_email: email })
+  });
+  if (res.ok) {
+    showToast(`License reclaimed from ${email}`);
+    fetchLicensesData();
+  }
+}
+
+// Employee Modal Handlers
+function openAddEmployeeModal() {
+  document.getElementById('employeeForm').reset();
+  openModal('employeeModal');
+}
+
+async function saveEmployee(e) {
+  e.preventDefault();
+  const payload = {
+    name: document.getElementById('empModalName').value,
+    email: document.getElementById('empModalEmail').value,
+    department: document.getElementById('empModalDept').value,
+    role: document.getElementById('empModalRole').value,
+    status: 'Active'
+  };
+
+  const res = await fetch('/api/employees', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    closeModal('employeeModal');
+    showToast('Employee created successfully');
+    fetchEmployeesData();
+  }
+}
+
+// Renewal Review Handlers
+function openRenewalReviewModal(renId) {
+  const item = cache.renewals.find(r => r.id === renId);
+  if (!item) return;
+  document.getElementById('renModalId').value = item.id;
+  document.getElementById('renModalTitle').innerText = `${item.software_name} Renewal`;
+  document.getElementById('renModalRecommendation').innerText = item.recommendation;
+  openModal('renewalModal');
+}
+
+async function submitRenewalAction(e) {
+  e.preventDefault();
+  const renId = document.getElementById('renModalId').value;
+  const status = document.getElementById('renModalStatus').value;
+  const notes = document.getElementById('renModalNotes').value;
+
+  const res = await fetch('/api/renewals', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: renId, status, notes })
+  });
+  if (res.ok) {
+    closeModal('renewalModal');
+    showToast(`Renewal set to ${status}`);
+    fetchRenewalsData();
+  }
+}
+
+// Optimization Execution
+async function executeOptimization(optId) {
+  const note = prompt('Enter execution note:', 'Executed seat reclamation policy');
+  if (note === null) return;
+  const res = await fetch('/api/optimizations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: optId, action_taken: note })
+  });
+  if (res.ok) {
+    showToast('Optimization action recorded');
+    fetchOptimizationsData();
+  }
+}
+
+// Helper Utilities
+function formatCurrency(val) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val || 0);
+}
+
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerText = msg;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.remove();
+  }, 3500);
+}
+</script>
+
+</body>
+</html>
